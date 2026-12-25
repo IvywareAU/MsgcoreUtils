@@ -171,7 +171,7 @@ class MsgcoreUtils_EXT MsgPrint
     public:
       LPCTSTR
         c_str ( ) const noexcept;
-      const CString&
+      const P2PString&
         r_text ( ) const noexcept;
       int
         GetLength ( ) const noexcept;
@@ -259,11 +259,11 @@ class MsgcoreUtils_EXT MsgPrint
       //  renderer that abandons a whole document over one cell is less useful
       //  than one that reports that cell as empty.
       ValueKind_e
-        RenderScalar ( P3PmsgData& oData, CString& strOut ) const;
+        RenderScalar ( P3PmsgData& oData, P2PString& strOut ) const;
 
       //  Msgcore's own name for a type (int32, wstr16, ...), for the comments a
       //  dialect chooses to carry. Never fails.
-      static CString
+      static P2PString
         TypeName ( P3PmsgData& oData );
 
       //  The inverse of TypeName: the VBLockData type byte a name stands for,
@@ -282,7 +282,7 @@ class MsgcoreUtils_EXT MsgPrint
     //         and both of them get it. See MsgValue.h.
     protected:
       //  Writes oValue into oItem, REPLACING oItem's value, attributes and
-      //  descendants. Throws a CString on a shape the store cannot hold, which
+      //  descendants. Throws a P2PString on a shape the store cannot hold, which
       //  is what Parse turns into GetError().
       void
         BuildItem ( P3PmsgItem& oItem, const MsgValue& oValue, int nDepth );
@@ -348,18 +348,18 @@ class MsgcoreUtils_EXT MsgPrint
       void
         AppendBreak ( int nDepth );
 
-      static CString
+      static P2PString
         Base64 ( const unsigned char *pcBytes, size_t nBytes );
 
     // Attributes
     protected:
-      CString  m_strText;
+      P2PString  m_strText;
       int      m_nIndent{2};
       bool     m_bAttributes{true};
       int      m_nDepthMax{64};
       //  Last parse outcome. Empty text is success, and is what a fresh object
       //  reports - a renderer that has never parsed has not failed to.
-      CString  m_strError;
+      P2PString  m_strError;
       int      m_nErrorPos{-1};
       int      m_nErrorLine{0};
 };

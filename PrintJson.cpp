@@ -186,7 +186,7 @@ PrintJson::RenderNode ( P3PmsgItem& oItem, int nDepth )
       //  node is a pure container, which is the common case, and writing
       //  "null" for every one of them would treble the size of a deep document
       //  to say nothing.
-      CString strValue;
+      P2PString strValue;
       if ( RenderScalar ( oItem.r_data(), strValue ) != Value_Null )
       {
         RenderKey ( MSGPRINT_KEY_VALUE, nDepth + 1, bFirst );
@@ -207,7 +207,7 @@ PrintJson::RenderNode ( P3PmsgItem& oItem, int nDepth )
 void
 PrintJson::RenderScalarNode ( P3PmsgData& oData )
 {
-    CString strValue;
+    P2PString strValue;
     switch ( RenderScalar ( oData, strValue ) )
     {
       case Value_Bool:
@@ -296,7 +296,7 @@ PrintJson::RenderAttrMembers ( P3PmsgAttr& oAttr, int nDepth, bool& bFirst )
     for ( int i = 0; oCurs.Goto ( i ); i++ )
     {
       P3PmsgItem& oItem = oCurs.r_item ( );
-      CString     strKey;
+      P2PString     strKey;
       strKey += MSGPRINT_KEY_ATTR;
       strKey += oItem.c_name ( );
       RenderKey  ( (LPCTSTR)strKey, nDepth, bFirst );
@@ -341,10 +341,10 @@ PrintJson::RenderKey ( LPCTSTR lpszKey, int nDepth, bool& bFirst )
 //         is a convention from embedding JSON in HTML script elements, which is
 //         not what this output is for.
 //
-CString
+P2PString
 PrintJson::Escape ( LPCTSTR lpszText )
 {
-    CString strOut;
+    P2PString strOut;
     if ( lpszText == nullptr )
       return strOut;
 
@@ -364,7 +364,7 @@ PrintJson::Escape ( LPCTSTR lpszText )
           const unsigned int uCode = (unsigned int)*p;
           if ( uCode < 0x20u )
           {
-            CString strEscape;
+            P2PString strEscape;
             strEscape.Format ( _T("\\u%04X"), uCode );
             strOut += strEscape;
           }
@@ -497,7 +497,7 @@ PrintJson::ReadValue ( MsgValue& oValue, int& nPos, int nDepth )
 
       case _T('"'):
       {
-        CString strText;
+        P2PString strText;
         if ( !ReadString ( strText, nPos ) )
           return false;
         oValue.SetScalar ( Value_String, (LPCTSTR)strText );
@@ -558,7 +558,7 @@ PrintJson::ReadObject ( MsgValue& oValue, int& nPos, int nDepth )
         return false;
       }
 
-      CString strKey;
+      P2PString strKey;
       if ( !ReadString ( strKey, nPos ) )
         return false;
 
@@ -643,7 +643,7 @@ PrintJson::ReadArray ( MsgValue& oValue, int& nPos, int nDepth )
 //         would have to invent one anyway.
 //
 bool
-PrintJson::ReadString ( CString& strOut, int& nPos )
+PrintJson::ReadString ( P2PString& strOut, int& nPos )
 {
     strOut.Empty ( );
     const int nLength = m_strText.GetLength ( );

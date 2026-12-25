@@ -84,7 +84,7 @@ class MsgValue
     public:
       LPCTSTR
         c_text ( ) const noexcept;
-      const CString&
+      const P2PString&
         r_text ( ) const noexcept;
 
     // Type hint
@@ -148,9 +148,9 @@ class MsgValue
     // Attributes
     private:
       MsgPrint::ValueKind_e   m_eKind{MsgPrint::Value_Null};
-      CString                 m_strText;
-      CString                 m_strType;
+      P2PString                 m_strText;
+      P2PString                 m_strType;
       bool                    m_bVectorHint{false};
-      std::vector<CString>    m_oKeys;
+      std::vector<P2PString>    m_oKeys;
       std::vector<MsgValue *> m_oChildren;
 };

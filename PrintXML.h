@@ -209,18 +209,18 @@ class MsgcoreUtils_EXT PrintXML : public MsgPrint
       void
         RenderOwnValue ( P3PmsgData& oData, int nDepth );
       //  p2p:type="..." for a cell that has a name for its type, or nothing.
-      CString
+      P2PString
         TypeAttr ( P3PmsgData& oData ) const;
 
       //  Character data, and an attribute value, which differ in what has to
       //  be escaped: an XML reader normalises whitespace inside an attribute
       //  to spaces, so a tab or a newline in one has to be a reference.
-      static CString
+      static P2PString
         EscapeText ( LPCTSTR lpszText );
-      static CString
+      static P2PString
         EscapeAttr ( LPCTSTR lpszText );
       //  The tag name for a Msgcore item name - see the sanitising note above.
-      static CString
+      static P2PString
         XmlName ( LPCTSTR lpszName );
 
     // Reading
@@ -232,8 +232,8 @@ class MsgcoreUtils_EXT PrintXML : public MsgPrint
       //  The attributes of one start tag, in document order.
       struct XmlAttrs
       {
-        std::vector<CString> oNames;
-        std::vector<CString> oValues;
+        std::vector<P2PString> oNames;
+        std::vector<P2PString> oValues;
         //  The value under lpszName, or nullptr when it is absent - which is
         //  not the same as present and empty, and p2p:name relies on that.
         LPCTSTR
@@ -252,23 +252,23 @@ class MsgcoreUtils_EXT PrintXML : public MsgPrint
       //  Consumes '<' through '>', leaving nPos after it. bEmpty says the tag
       //  closed itself.
       bool
-        ReadStartTag ( CString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& nPos );
+        ReadStartTag ( P2PString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& nPos );
       //  Everything after the start tag: the content, the end tag, and the
       //  assembly of the MsgValue the two describe.
       bool
-        ReadElementBody ( MsgValue& oOut, const CString& strTag,
+        ReadElementBody ( MsgValue& oOut, const P2PString& strTag,
                           const XmlAttrs& oAttrs, bool bEmpty,
                           int& nPos, int nDepth );
       bool
-        ReadName ( CString& strOut, int& nPos ) const;
+        ReadName ( P2PString& strOut, int& nPos ) const;
       bool
-        ReadAttrValue ( CString& strOut, int& nPos );
+        ReadAttrValue ( P2PString& strOut, int& nPos );
       //  Character data up to the next '<', with references resolved and CDATA
       //  sections taken verbatim.
       bool
-        ReadCharData ( CString& strOut, int& nPos );
+        ReadCharData ( P2PString& strOut, int& nPos );
       bool
-        ReadReference ( CString& strOut, int& nPos );
+        ReadReference ( P2PString& strOut, int& nPos );
       //  Comments, processing instructions and CDATA openers - the three
       //  things a '<!' or '<?' can begin. Returns false when it consumed
       //  nothing, which is how the content loop knows it has an element.

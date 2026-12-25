@@ -166,7 +166,7 @@ class MsgcoreUtils_EXT PrintJson : public MsgPrint
       void
         RenderKey ( LPCTSTR lpszKey, int nDepth, bool& bFirst );
 
-      static CString
+      static P2PString
         Escape ( LPCTSTR lpszText );
 
     // Reading
@@ -181,7 +181,7 @@ class MsgcoreUtils_EXT PrintJson : public MsgPrint
       bool
         ReadArray ( MsgValue& oValue, int& nPos, int nDepth );
       bool
-        ReadString ( CString& strOut, int& nPos );
+        ReadString ( P2PString& strOut, int& nPos );
       bool
         ReadNumber ( MsgValue& oValue, int& nPos );
       bool

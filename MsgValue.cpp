@@ -88,7 +88,7 @@ MsgValue::c_text ( ) const noexcept
     return (LPCTSTR)m_strText;
 }
 
-const CString&
+const P2PString&
 MsgValue::r_text ( ) const noexcept
 {
     return m_strText;
@@ -148,7 +148,7 @@ MsgValue::Add ( LPCTSTR lpszKey )
     //  The key vector is kept the same length as the child vector even for an
     //  array, whose elements have none. Two vectors that can disagree in length
     //  is one indexing mistake away from reading the wrong name onto a node.
-    m_oKeys.push_back ( lpszKey ? CString ( lpszKey ) : CString ( ) );
+    m_oKeys.push_back ( lpszKey ? P2PString ( lpszKey ) : P2PString ( ) );
     m_oChildren.push_back ( new MsgValue );
     return *m_oChildren.back ( );
 }
@@ -168,7 +168,7 @@ MsgValue::AdoptChildren ( MsgValue& oFrom, LPCTSTR lpszKeyPrefix )
       return;
     for ( size_t i = 0; i < oFrom.m_oChildren.size ( ); i++ )
     {
-      CString strKey ( lpszKeyPrefix ? lpszKeyPrefix : _T("") );
+      P2PString strKey ( lpszKeyPrefix ? lpszKeyPrefix : _T("") );
       strKey += oFrom.m_oKeys[i];
       m_oKeys.push_back ( strKey );
       m_oChildren.push_back ( oFrom.m_oChildren[i] );

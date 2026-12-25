@@ -225,59 +225,59 @@ class MsgcoreUtils_EXT PrintPHP : public MsgPrint
       //  Appends the class declarations for oItem - its descendants first, then
       //  itself. strClass is already sanitised and already unique.
       void
-        RenderClass ( P3PmsgItem& oItem, const CString& strClass, int nDepth );
+        RenderClass ( P3PmsgItem& oItem, const P2PString& strClass, int nDepth );
 
       //  The plain-object form of the same walk. strVar is the whole left-hand
       //  side this node is reached by ("$Settings->window"), already folded and
       //  already unique within its parent. lpszNote is the item's real name and
       //  is emitted as a trailing comment, or null when folding lost nothing.
       void
-        RenderPlain ( P3PmsgItem& oItem, const CString& strVar,
+        RenderPlain ( P3PmsgItem& oItem, const P2PString& strVar,
                       LPCTSTR lpszNote, int nDepth );
 
       //  A node rendered as a PHP VALUE expression: scalar, array, or the
       //  associative array form when it carries attributes as well.
-      CString
+      P2PString
         NodeValue ( P3PmsgItem& oItem, int nDepth ) const;
-      CString
+      P2PString
         ScalarValue ( P3PmsgData& oData ) const;
-      CString
+      P2PString
         ListValue ( P3PmsgList& oList, int nDepth ) const;
-      CString
+      P2PString
         VectValue ( P3PmsgVect& oVect, int nDepth ) const;
-      CString
+      P2PString
         AttrValue ( P3PmsgAttr& oAttr, int nDepth ) const;
 
       //  Layout. The indent is the WIDTH of a level; unlike the JSON dialect,
       //  0 does not collapse the file onto one line - it only removes the
       //  padding - because a // comment needs a line to end. It does collapse
       //  an ARRAY LITERAL, which has no comments in it.
-      CString
+      P2PString
         Pad ( int nDepth ) const;
       //  The separator in front of an array entry, which is where the comma
       //  lives: nothing before the first, a comma before the rest, and a break
       //  plus padding when the indent asks for one. Clears bFirst.
-      CString
+      P2PString
         Pad ( int nDepth, bool& bFirst ) const;
 
       //  Identifier hygiene. Unique() appends the smallest numeric suffix that
       //  makes strName absent from oTaken, and records it there.
-      static CString
+      static P2PString
         Sanitise ( LPCTSTR lpszName, LPCTSTR lpszFallback );
-      static CString
-        Unique ( const CString& strName, std::vector<CString>& oTaken );
-      static CString
+      static P2PString
+        Unique ( const P2PString& strName, std::vector<P2PString>& oTaken );
+      static P2PString
         Escape ( LPCTSTR lpszText );
 
     // Attributes
     private:
-      CString  m_strClassName;
+      P2PString  m_strClassName;
       bool     m_bPreamble{true};
       bool     m_bPlainObjects{false};
       //  Every class name emitted by the render in progress, so a second node
       //  that sanitises to a name already taken gets a suffix rather than
       //  silently redeclaring the first. Cleared at the start of each Render.
-      std::vector<CString> m_oClassNames;
+      std::vector<P2PString> m_oClassNames;
 
     // Reading
     private:
@@ -286,7 +286,7 @@ class MsgcoreUtils_EXT PrintPHP : public MsgPrint
       //  resolution, which names a class the reader has already walked past.
       struct PHPClass
       {
-        CString strName;
+        P2PString strName;
         int     nBody{0};              // First character after the '{'
         int     nEnd{0};               // The matching '}'
       };
@@ -298,21 +298,21 @@ class MsgcoreUtils_EXT PrintPHP : public MsgPrint
         ReadClass ( size_t nClass, MsgValue& oValue, int nDepth );
       bool
         ReadCtor ( int& nPos, int nEnd
-                 , std::vector<CString>& oProp, std::vector<CString>& oClass );
+                 , std::vector<P2PString>& oProp, std::vector<P2PString>& oClass );
       bool
         ReadExpr ( MsgValue& oValue, int& nPos, int nDepth );
       bool
         ReadArrayExpr ( MsgValue& oValue, int& nPos, int nDepth );
       bool
-        ReadPHPString ( CString& strOut, int& nPos );
+        ReadPHPString ( P2PString& strOut, int& nPos );
       bool
-        ReadIdent ( CString& strOut, int& nPos ) const;
+        ReadIdent ( P2PString& strOut, int& nPos ) const;
       bool
         ReadWord ( LPCTSTR lpszWord, int& nPos ) const;
       void
         SkipTrivia ( int& nPos ) const;
       void
-        SkipTriviaDoc ( int& nPos, CString& strDoc ) const;
+        SkipTriviaDoc ( int& nPos, P2PString& strDoc ) const;
       void
         SkipString ( int& nPos ) const;
       int
@@ -320,9 +320,9 @@ class MsgcoreUtils_EXT PrintPHP : public MsgPrint
 
       //  The two things only a docblock still knows.
       static bool
-        DocName ( const CString& strDoc, CString& strName );
-      static CString
-        DocType ( const CString& strDoc );
+        DocName ( const P2PString& strDoc, P2PString& strName );
+      static P2PString
+        DocType ( const P2PString& strDoc );
 };
 
 ///////////////////////////////////////////////////////////////////////

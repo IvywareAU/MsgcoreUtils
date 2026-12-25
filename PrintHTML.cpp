@@ -174,13 +174,13 @@ PrintHTML::Render ( P3PmsgItem& oItem )
       AppendBreak ( 0 );
       Append      ( _T("</ul>") );
 
-      const CString strBody = m_strText;
+      const P2PString strBody = m_strText;
       m_strText.Empty ( );
 
       //  The node's own name, unless the caller named the page. A manager's
       //  name is the store's root name, which is what makes an untitled page
       //  identify itself.
-      CString strTitle = m_strTitle;
+      P2PString strTitle = m_strTitle;
       if ( strTitle.IsEmpty ( ) && oItem.c_name ( ) )
         strTitle = oItem.c_name ( );
       if ( strTitle.IsEmpty ( ) )
@@ -335,7 +335,7 @@ PrintHTML::RenderNode ( P3PmsgItem& oItem, LPCTSTR lpszName, LPCTSTR lpszIndex,
     //  The inside of the key span, already escaped - an index in its own
     //  colour, or the name behind the @ that marks an attribute everywhere
     //  else in this library.
-    CString strKey;
+    P2PString strKey;
     if ( lpszIndex )
     {
       strKey += _T("<span class=\"p2p-idx\">");
@@ -390,7 +390,7 @@ PrintHTML::RenderNode ( P3PmsgItem& oItem, LPCTSTR lpszName, LPCTSTR lpszIndex,
     //  reader would otherwise have to open it to see.
     if ( !bList && !bVect )
     {
-      CString strValue;
+      P2PString strValue;
       if ( RenderScalar ( oItem.r_data(), strValue ) != Value_Null )
       {
         RenderValue ( oItem.r_data() );
@@ -427,7 +427,7 @@ PrintHTML::RenderList ( P3PmsgList& oList, int nDepth )
     while ( aEntry )
     {
       P3PmsgData& oEntry = oList.GetNext ( aEntry );
-      CString     strKey;
+      P2PString     strKey;
       strKey.Format ( _T("<span class=\"p2p-idx\">[%d]</span>"), nIndex++ );
       RenderLeaf ( oEntry, strKey, false, nDepth );
     }
@@ -446,7 +446,7 @@ PrintHTML::RenderVect ( P3PmsgVect& oVect, int nDepth )
     const VBLelem nCount = oVect.GetCount ( );
     for ( VBLelem i = 0; i < nCount; i++ )
     {
-      CString strIndex;
+      P2PString strIndex;
       strIndex.Format ( _T("[%d]"), (int)i );
       try
       {
@@ -491,12 +491,12 @@ PrintHTML::RenderChildren ( P3PmsgItem& oItem, int nDepth )
 //
 //  The <li> of a node with no children.
 //
-//  Parameters:  const CString& strKey
+//  Parameters:  const P2PString& strKey
 //               The inside of the key span, ALREADY ESCAPED - it carries
 //               markup of its own for the @ and for an index
 //
 void
-PrintHTML::RenderLeaf ( P3PmsgData& oData, const CString& strKey, bool bAttr,
+PrintHTML::RenderLeaf ( P3PmsgData& oData, const P2PString& strKey, bool bAttr,
                         int nDepth )
 {
     AppendBreak ( nDepth );
@@ -528,7 +528,7 @@ PrintHTML::RenderLeaf ( P3PmsgData& oData, const CString& strKey, bool bAttr,
 MsgPrint::ValueKind_e
 PrintHTML::RenderValue ( P3PmsgData& oData )
 {
-    CString           strValue;
+    P2PString           strValue;
     const ValueKind_e eKind = RenderScalar ( oData, strValue );
     switch ( eKind )
     {
@@ -564,7 +564,7 @@ PrintHTML::RenderBadge ( P3PmsgData& oData )
     if ( !m_bTypes )
       return;
 
-    const CString strType = TypeName ( oData );
+    const P2PString strType = TypeName ( oData );
     if ( strType.IsEmpty ( ) )
       return;
 
@@ -576,10 +576,10 @@ PrintHTML::RenderBadge ( P3PmsgData& oData )
 //
 //  What a collapsed node contains, so it can be read without opening it.
 //
-CString
+P2PString
 PrintHTML::Summarise ( P3PmsgItem& oItem ) const
 {
-    CString strOut;
+    P2PString strOut;
     if ( oItem.r_Object().IsList ( ) )
     {
       strOut += _T("list &middot; ");
@@ -619,7 +619,7 @@ PrintHTML::Summarise ( P3PmsgItem& oItem ) const
 //         (false) is the way out for a host page that has its own.
 //
 void
-PrintHTML::RenderHead ( const CString& strTitle )
+PrintHTML::RenderHead ( const P2PString& strTitle )
 {
     if ( m_bDocument )
     {
@@ -706,10 +706,10 @@ PrintHTML::RenderFoot ( )
 //         is safe in only one of the two places it might be used is a trap for
 //         whoever adds the second.
 //
-CString
+P2PString
 PrintHTML::Escape ( LPCTSTR lpszText )
 {
-    CString strOut;
+    P2PString strOut;
     if ( lpszText == nullptr )
       return strOut;
 
@@ -727,10 +727,10 @@ PrintHTML::Escape ( LPCTSTR lpszText )
     return strOut;
 }
 
-CString
+P2PString
 PrintHTML::Plural ( int nCount, LPCTSTR lpszOne, LPCTSTR lpszMany )
 {
-    CString strOut;
+    P2PString strOut;
     strOut.Format ( _T("%d %s"), nCount, nCount == 1 ? lpszOne : lpszMany );
     return strOut;
 }

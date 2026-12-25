@@ -51,7 +51,7 @@ MsgPrint_ParseReal ( LPCTSTR lpszText, double& dOut );
 //         parse.
 //
 static bool
-MsgPrint_FormatReal ( double dValue, bool bSingle, CString& strOut )
+MsgPrint_FormatReal ( double dValue, bool bSingle, P2PString& strOut )
 {
     if ( !(dValue == dValue) )         // NaN: the only value unequal to itself
       return false;
@@ -77,10 +77,10 @@ MsgPrint_FormatReal ( double dValue, bool bSingle, CString& strOut )
     //  The decimal point is the C runtime's, and a host that has called
     //  setlocale with a comma locale would otherwise emit 1,5 - which is two
     //  JSON tokens and one PHP parse error.
-    //  Rebuilt rather than patched in place: CString::Replace and SetAt are
+    //  Rebuilt rather than patched in place: P2PString::Replace and SetAt are
     //  both MFC's, and the Platform shim carries neither. GetAt and += are
     //  what the shim does have, and they are what the render path already uses.
-    CString strFixed;
+    P2PString strFixed;
     for ( int i = 0; i < strOut.GetLength ( ); i++ )
     {
       const TCHAR c = strOut.GetAt ( i );
@@ -96,7 +96,7 @@ MsgPrint_FormatReal ( double dValue, bool bSingle, CString& strOut )
 //  cell is whatever was written into it.
 //
 static bool
-MsgPrint_FormatEpoch ( INT64 iSeconds, CString& strOut )
+MsgPrint_FormatEpoch ( INT64 iSeconds, P2PString& strOut )
 {
     struct tm oTM;
     ::memset ( &oTM, 0, sizeof(oTM) );
@@ -124,7 +124,7 @@ MsgPrint_FormatEpoch ( INT64 iSeconds, CString& strOut )
 //         documents at length in P2Pmsg.h.
 //
 static void
-MsgPrint_FormatGUID ( const void *pvGUID, CString& strOut )
+MsgPrint_FormatGUID ( const void *pvGUID, P2PString& strOut )
 {
     unsigned char cGUID[16];
     ::memcpy ( cGUID, pvGUID, sizeof(cGUID) );
@@ -242,7 +242,7 @@ MsgPrint::c_str ( ) const noexcept
     return (LPCTSTR)m_strText;
 }
 
-const CString&
+const P2PString&
 MsgPrint::r_text ( ) const noexcept
 {
     return m_strText;
@@ -391,14 +391,14 @@ MsgPrint::GetDepthMax ( ) const noexcept
 //  Parameters:  P3PmsgData& oData
 //               Cell to render
 //
-//               CString& strOut
+//               P2PString& strOut
 //               Receives the text; emptied for Value_Null
 //
 //  Returns:     ValueKind_e
 //               How the text is to be punctuated
 //
 MsgPrint::ValueKind_e
-MsgPrint::RenderScalar ( P3PmsgData& oData, CString& strOut ) const
+MsgPrint::RenderScalar ( P3PmsgData& oData, P2PString& strOut ) const
 {
     strOut.Empty ( );
     try
@@ -476,7 +476,7 @@ MsgPrint::RenderScalar ( P3PmsgData& oData, CString& strOut ) const
           return Value_String;
         }
 
-        //  Narrow strings arrive as bytes in the store's own code page; CString
+        //  Narrow strings arrive as bytes in the store's own code page; P2PString
         //  widens them, which is what P3PmsgData::ToString does with the same
         //  cells and the only conversion the format defines.
         case VBLockData_BSTR08:    case VBLockData_BSTR08var:
@@ -485,7 +485,7 @@ MsgPrint::RenderScalar ( P3PmsgData& oData, CString& strOut ) const
         {
           LPCSTR lpszValue = oData.c_str ( );
           if ( lpszValue )
-            strOut = CString ( lpszValue );
+            strOut = P2PString ( lpszValue );
           return Value_String;
         }
 
@@ -533,10 +533,10 @@ MsgPrint::RenderScalar ( P3PmsgData& oData, CString& strOut ) const
     return Value_Null;
 }
 
-CString
+P2PString
 MsgPrint::TypeName ( P3PmsgData& oData )
 {
-    CString strType;
+    P2PString strType;
     try
     {
       LPCTSTR lpszType = oData.ToStringType ( );
@@ -573,13 +573,13 @@ MsgPrint::AppendBreak ( int nDepth )
 //
 //  Standard base64 of a byte run, with padding.
 //
-CString
+P2PString
 MsgPrint::Base64 ( const unsigned char *pcBytes, size_t nBytes )
 {
     static const TCHAR szAlphabet[] =
       _T("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 
-    CString strOut;
+    P2PString strOut;
     if ( pcBytes == nullptr || nBytes == 0 )
       return strOut;
 
@@ -621,7 +621,7 @@ MsgPrint::Base64 ( const unsigned char *pcBytes, size_t nBytes )
 //         caused it.
 //
 static void
-MsgPrint_FromUTF8 ( const char *pcBytes, size_t nBytes, CString& strOut )
+MsgPrint_FromUTF8 ( const char *pcBytes, size_t nBytes, P2PString& strOut )
 {
     strOut.Empty ( );
     if ( pcBytes == nullptr )
@@ -898,7 +898,7 @@ MsgPrint::Load ( LPCTSTR lpszFilename )
       && (unsigned char)oBytes[2] == 0xBF )
       nStart = 3;
 
-    CString strText;
+    P2PString strText;
     if ( oBytes.size ( ) > nStart )
       MsgPrint_FromUTF8 ( &oBytes[nStart], oBytes.size ( ) - nStart, strText );
     SetText ( (LPCTSTR)strText );
@@ -1031,7 +1031,7 @@ MsgPrint::TypeByte ( LPCTSTR lpszTypeName )
       { _T("GUID"),      VBLockData_GUID      },
     };
 
-    const CString strName ( lpszTypeName );
+    const P2PString strName ( lpszTypeName );
     for ( size_t i = 0; i < sizeof(aoTable)/sizeof(aoTable[0]); i++ )
     {
       if ( strName.CompareNoCase ( aoTable[i].lpszName ) == 0 )
@@ -1107,7 +1107,7 @@ MsgPrint::Base64Decode ( LPCTSTR lpszText, std::vector<unsigned char>& oBytes )
 P3PmsgData
 MsgPrint::ParseScalar ( const MsgValue& oValue )
 {
-    const CString& strText = oValue.r_text ( );
+    const P2PString& strText = oValue.r_text ( );
     const UCHAR    uType   = TypeByte ( oValue.c_type ( ) );
 
     //  ASKED FOR A TYPE, which is the PHP dialect's docblock talking. It is the
@@ -1184,7 +1184,7 @@ MsgPrint::ParseScalar ( const MsgValue& oValue )
                             , (VBLsize)oBlob.size ( ), uType );
         }
 
-        //  Narrowed through CStringA, which is the inverse of the CString
+        //  Narrowed through P2PStringA, which is the inverse of the P2PString
         //  widening RenderScalar applies to the same cells. Round trips within
         //  the store's own code page and no further, which is the format's
         //  limit rather than this conversion's.
@@ -1192,7 +1192,7 @@ MsgPrint::ParseScalar ( const MsgValue& oValue )
         case VBLockData_BSTR16: case VBLockData_BSTR16var:
         case VBLockData_BSTR32: case VBLockData_BSTR32var:
         {
-          const CStringA strNarrow ( (LPCTSTR)strText );
+          const P2PStringA strNarrow ( (LPCTSTR)strText );
           return P3PmsgData ( (LPCSTR)strNarrow, 0, uType );
         }
 
@@ -1334,7 +1334,7 @@ MsgPrint::FillNode ( P3PmsgItem& oNode, const MsgValue& oValue, int nDepth )
 
     for ( size_t i = 0; i < oValue.GetCount ( ) && m_strError.IsEmpty ( ); i++ )
     {
-      const CString   strKey  = oValue.c_key ( i );
+      const P2PString   strKey  = oValue.c_key ( i );
       const MsgValue& oMember = oValue.r_child ( i );
 
       //  The node's own value.

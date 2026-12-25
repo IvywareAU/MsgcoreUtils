@@ -151,7 +151,7 @@ class MsgcoreUtils_EXT PrintHTML : public MsgPrint
         RenderChildren ( P3PmsgItem& oItem, int nDepth );
       //  The <li> of a node with no children - a key, a value and a badge.
       void
-        RenderLeaf ( P3PmsgData& oData, const CString& strKey, bool bAttr,
+        RenderLeaf ( P3PmsgData& oData, const P2PString& strKey, bool bAttr,
                      int nDepth );
       //  The value span, coloured by kind. Returns the kind it rendered, which
       //  is what decides whether a badge follows: a null cell still HAS a type
@@ -162,21 +162,21 @@ class MsgcoreUtils_EXT PrintHTML : public MsgPrint
         RenderBadge ( P3PmsgData& oData );
       //  "3 fields · 1 attribute", the line under a <summary> that says what
       //  is inside without opening it.
-      CString
+      P2PString
         Summarise ( P3PmsgItem& oItem ) const;
 
       //  The document around the tree, assembled once the tree is rendered and
       //  the tallies are therefore known.
       void
-        RenderHead ( const CString& strTitle );
+        RenderHead ( const P2PString& strTitle );
       void
         RenderFoot ( );
 
-      static CString
+      static P2PString
         Escape ( LPCTSTR lpszText );
       //  "1 field" / "2 fields", because "1 fields" in a generated page is the
       //  detail that makes a reader distrust the rest of it.
-      static CString
+      static P2PString
         Plural ( int nCount, LPCTSTR lpszOne, LPCTSTR lpszMany );
 
     // Attributes
@@ -185,7 +185,7 @@ class MsgcoreUtils_EXT PrintHTML : public MsgPrint
       bool     m_bStyle{true};
       bool     m_bTypes{true};
       bool     m_bCollapsed{false};
-      CString  m_strTitle;
+      P2PString  m_strTitle;
       //  What the last render found, for the header's count line. Reset by
       //  Render and true of the text this object holds, which is why the copy
       //  constructor carries them: they describe that text.

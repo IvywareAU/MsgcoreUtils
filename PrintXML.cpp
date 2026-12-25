@@ -56,7 +56,7 @@
 //         SetTypes(false) - with types on, p2p:type has already answered it.
 //
 static bool
-PrintXML_IsNumber ( const CString& strText )
+PrintXML_IsNumber ( const P2PString& strText )
 {
     const int nLength = strText.GetLength ( );
     int       nPos    = 0;
@@ -108,7 +108,7 @@ PrintXML_IsSpace ( TCHAR c )
 }
 
 static bool
-PrintXML_IsBlank ( const CString& strText )
+PrintXML_IsBlank ( const P2PString& strText )
 {
     for ( int i = 0; i < strText.GetLength ( ); i++ )
       if ( !PrintXML_IsSpace ( strText[i] ) )
@@ -125,7 +125,7 @@ PrintXML_IsBlank ( const CString& strText )
 //         not Value_Null, which is what would make ParseScalar ignore the type.
 //
 static void
-PrintXML_SetScalar ( MsgValue& oValue, const CString& strText,
+PrintXML_SetScalar ( MsgValue& oValue, const P2PString& strText,
                      LPCTSTR lpszType, bool bNull )
 {
     if ( bNull )
@@ -282,11 +282,11 @@ void
 PrintXML::RenderNode ( P3PmsgItem& oItem, LPCTSTR lpszName, bool bAttr,
                        bool bRoot, int nDepth )
 {
-    const CString strTag = lpszName ? XmlName ( lpszName ) : CString ( XML_TAG_ITEM );
+    const P2PString strTag = lpszName ? XmlName ( lpszName ) : P2PString ( XML_TAG_ITEM );
 
     //  The start tag, up to but not including its closing angle bracket -
     //  which of the three ways it closes is not known until the content is.
-    CString strOpen ( _T("<") );
+    P2PString strOpen ( _T("<") );
     strOpen += strTag;
     if ( bRoot )
     {
@@ -345,7 +345,7 @@ PrintXML::RenderNode ( P3PmsgItem& oItem, LPCTSTR lpszName, bool bAttr,
     //  own text, and no p2p:value is needed to say so.
     if ( !bList && !bVect && !bDesc && !bAttrs )
     {
-      CString strValue;
+      P2PString strValue;
       if ( RenderScalar ( oItem.r_data(), strValue ) == Value_Null )
       {
         //  Empty is a present, empty string, so a NULL cell has to say more
@@ -408,7 +408,7 @@ PrintXML::RenderList ( P3PmsgList& oList, int nDepth )
       P3PmsgData& oEntry = oList.GetNext ( aEntry );
       AppendBreak ( nDepth + 1 );
 
-      CString strValue;
+      P2PString strValue;
       if ( RenderScalar ( oEntry, strValue ) == Value_Null )
       {
         Append ( _T("<") );
@@ -494,7 +494,7 @@ PrintXML::RenderDescChildren ( P3PmsgDesc& oDesc, int nDepth )
 void
 PrintXML::RenderOwnValue ( P3PmsgData& oData, int nDepth )
 {
-    CString strValue;
+    P2PString strValue;
     if ( RenderScalar ( oData, strValue ) == Value_Null )
       return;
 
@@ -509,14 +509,14 @@ PrintXML::RenderOwnValue ( P3PmsgData& oData, int nDepth )
     Append ( _T(">") );
 }
 
-CString
+P2PString
 PrintXML::TypeAttr ( P3PmsgData& oData ) const
 {
-    CString strOut;
+    P2PString strOut;
     if ( !m_bTypes )
       return strOut;
 
-    const CString strType = TypeName ( oData );
+    const P2PString strType = TypeName ( oData );
     if ( strType.IsEmpty ( ) )
       return strOut;
 
@@ -543,10 +543,10 @@ PrintXML::TypeAttr ( P3PmsgData& oData ) const
 //         data, and &apos; is the one predefined entity a reader is most
 //         likely to be surprised by.
 //
-CString
+P2PString
 PrintXML::EscapeText ( LPCTSTR lpszText )
 {
-    CString strOut;
+    P2PString strOut;
     if ( lpszText == nullptr )
       return strOut;
 
@@ -574,10 +574,10 @@ PrintXML::EscapeText ( LPCTSTR lpszText )
 //  to a space, so a tab or a newline that is written literally does not come
 //  back. All three go out as references.
 //
-CString
+P2PString
 PrintXML::EscapeAttr ( LPCTSTR lpszText )
 {
-    CString strOut;
+    P2PString strOut;
     if ( lpszText == nullptr )
       return strOut;
 
@@ -614,10 +614,10 @@ PrintXML::EscapeAttr ( LPCTSTR lpszText )
 //       : THE ORIGINAL NAME IS NOT LOST. RenderNode writes p2p:name whenever
 //         this returns something other than what it was given.
 //
-CString
+P2PString
 PrintXML::XmlName ( LPCTSTR lpszName )
 {
-    CString strOut;
+    P2PString strOut;
     if ( lpszName )
     {
       for ( const TCHAR *p = lpszName; *p; ++p )
@@ -633,7 +633,7 @@ PrintXML::XmlName ( LPCTSTR lpszName )
       }
     }
     if ( strOut.IsEmpty ( ) )
-      return CString ( _T("item") );
+      return P2PString ( _T("item") );
 
     const TCHAR chFirst = strOut[0];
     const bool  bLetter = ( chFirst >= _T('A') && chFirst <= _T('Z') )
@@ -641,7 +641,7 @@ PrintXML::XmlName ( LPCTSTR lpszName )
                        ||   chFirst == _T('_');
     if ( !bLetter || strOut.Left ( 3 ).CompareNoCase ( _T("xml") ) == 0 )
     {
-      CString strPrefixed ( _T("_") );
+      P2PString strPrefixed ( _T("_") );
       strPrefixed += strOut;
       return strPrefixed;
     }
@@ -680,7 +680,7 @@ PrintXML::Parse ( P3PmsgItem& oItem )
       if ( !ReadProlog ( nPos ) )
         return *this;
 
-      CString  strTag;
+      P2PString  strTag;
       XmlAttrs oAttrs;
       bool     bEmpty = false;
       if ( !ReadStartTag ( strTag, oAttrs, bEmpty, nPos ) )
@@ -744,7 +744,7 @@ bool
 PrintXML::XmlAttrs::Flag ( LPCTSTR lpszName ) const
 {
     LPCTSTR lpszValue = Find ( lpszName );
-    return lpszValue != nullptr && CString ( lpszValue ).Compare ( _T("true") ) == 0;
+    return lpszValue != nullptr && P2PString ( lpszValue ).Compare ( _T("true") ) == 0;
 }
 
 ///////////////////////////////////////////////////////////////////////
@@ -877,7 +877,7 @@ PrintXML::SkipPI ( int& nPos )
 //  for. The colon is accepted because the reserved prefix needs it.
 //
 bool
-PrintXML::ReadName ( CString& strOut, int& nPos ) const
+PrintXML::ReadName ( P2PString& strOut, int& nPos ) const
 {
     const int nLength = m_strText.GetLength ( );
     strOut.Empty ( );
@@ -904,7 +904,7 @@ PrintXML::ReadName ( CString& strOut, int& nPos ) const
 //  Consumes one start tag, '<' through '>', and every attribute in it.
 //
 bool
-PrintXML::ReadStartTag ( CString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& nPos )
+PrintXML::ReadStartTag ( P2PString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& nPos )
 {
     const int nLength = m_strText.GetLength ( );
     bEmpty = false;
@@ -949,7 +949,7 @@ PrintXML::ReadStartTag ( CString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& n
         return true;
       }
 
-      CString strName;
+      P2PString strName;
       if ( !ReadName ( strName, nPos ) )
       {
         SetError ( _T("Expecting an attribute name, '>' or '/>'"), nPos );
@@ -964,7 +964,7 @@ PrintXML::ReadStartTag ( CString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& n
       nPos++;
       SkipSpace ( nPos );
 
-      CString strValue;
+      P2PString strValue;
       if ( !ReadAttrValue ( strValue, nPos ) )
         return false;
       oAttrs.oNames.push_back  ( strName );
@@ -973,7 +973,7 @@ PrintXML::ReadStartTag ( CString& strTag, XmlAttrs& oAttrs, bool& bEmpty, int& n
 }
 
 bool
-PrintXML::ReadAttrValue ( CString& strOut, int& nPos )
+PrintXML::ReadAttrValue ( P2PString& strOut, int& nPos )
 {
     const int nLength = m_strText.GetLength ( );
     strOut.Empty ( );
@@ -1028,7 +1028,7 @@ PrintXML::ReadAttrValue ( CString& strOut, int& nPos )
 //         that knows whether there were any.
 //
 bool
-PrintXML::ReadCharData ( CString& strOut, int& nPos )
+PrintXML::ReadCharData ( P2PString& strOut, int& nPos )
 {
     const int nLength = m_strText.GetLength ( );
     strOut.Empty ( );
@@ -1076,13 +1076,13 @@ PrintXML::ReadCharData ( CString& strOut, int& nPos )
 //         string, which is not the value the document was describing.
 //
 bool
-PrintXML::ReadReference ( CString& strOut, int& nPos )
+PrintXML::ReadReference ( P2PString& strOut, int& nPos )
 {
     const int nLength = m_strText.GetLength ( );
     const int nFrom   = nPos;
     nPos++;                            // &
 
-    CString strWord;
+    P2PString strWord;
     if ( nPos < nLength && m_strText[nPos] == _T('#') )
     {
       nPos++;
@@ -1154,7 +1154,7 @@ PrintXML::ReadReference ( CString& strOut, int& nPos )
     else if ( strWord.Compare ( _T("apos") ) == 0 ) strOut += _T('\'');
     else
     {
-      CString strError ( _T("Unknown entity reference &") );
+      P2PString strError ( _T("Unknown entity reference &") );
       strError += strWord;
       strError += _T(";");
       SetError ( (LPCTSTR)strError, nFrom );
@@ -1170,7 +1170,7 @@ PrintXML::ReadReference ( CString& strOut, int& nPos )
 //  Parameters:  MsgValue& oOut
 //               Node to fill - fresh, and owned by the caller
 //
-//               const CString& strTag
+//               const P2PString& strTag
 //               The start tag's name, which the end tag has to match
 //
 //               const XmlAttrs& oAttrs
@@ -1189,7 +1189,7 @@ PrintXML::ReadReference ( CString& strOut, int& nPos )
 //         its children by pointer and does not copy at all.
 //
 bool
-PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
+PrintXML::ReadElementBody ( MsgValue& oOut, const P2PString& strTag,
                             const XmlAttrs& oAttrs, bool bEmpty,
                             int& nPos, int nDepth )
 {
@@ -1207,18 +1207,18 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
 
     MsgValue oItems   ( MsgPrint::Value_Array );
     MsgValue oMembers ( MsgPrint::Value_Object );
-    CString  strText;
+    P2PString  strText;
 
     while ( !bEmpty )
     {
-      CString strRun;
+      P2PString strRun;
       if ( !ReadCharData ( strRun, nPos ) )
         return false;
       strText += strRun;
 
       if ( nPos >= nLength )
       {
-        CString strError ( _T("Unexpected end of document, expecting </") );
+        P2PString strError ( _T("Unexpected end of document, expecting </") );
         strError += strTag;
         strError += _T(">");
         SetError ( (LPCTSTR)strError, nPos );
@@ -1229,7 +1229,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
       {
         const int nFrom = nPos;
         nPos += 2;
-        CString strEnd;
+        P2PString strEnd;
         if ( !ReadName ( strEnd, nPos ) )
         {
           SetError ( _T("Expecting a tag name after '</'"), nPos );
@@ -1244,7 +1244,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
         nPos++;
         if ( strEnd.Compare ( (LPCTSTR)strTag ) != 0 )
         {
-          CString strError ( _T("End tag </") );
+          P2PString strError ( _T("End tag </") );
           strError += strEnd;
           strError += _T("> does not match <");
           strError += strTag;
@@ -1276,7 +1276,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
       //  A child element. Its key is decided from its own start tag, which is
       //  why the tag is read HERE and the body below - the staging node it
       //  belongs in is not known until its attributes have been seen.
-      CString  strChildTag;
+      P2PString  strChildTag;
       XmlAttrs oChildAttrs;
       bool     bChildEmpty = false;
       const int nChildFrom = nPos;
@@ -1284,7 +1284,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
         return false;
 
       bool    bItemChild = false;
-      CString strKey;
+      P2PString strKey;
       if ( strChildTag.Compare ( XML_TAG_ITEM ) == 0 )
         bItemChild = true;
       else if ( strChildTag.Compare ( XML_TAG_VALUE ) == 0 )
@@ -1294,7 +1294,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
         //  Reserved, and not one of the two this dialect defines. Refused
         //  rather than treated as an ordinary member: the prefix is the one
         //  thing in the document that promises what an element means.
-        CString strError ( _T("Unknown reserved element <") );
+        P2PString strError ( _T("Unknown reserved element <") );
         strError += strChildTag;
         strError += _T(">");
         SetError ( (LPCTSTR)strError, nChildFrom );
@@ -1311,7 +1311,7 @@ PrintXML::ReadElementBody ( MsgValue& oOut, const CString& strTag,
           strKey = strChildTag;
         if ( oChildAttrs.Flag ( XML_ATTR_ATTR ) )
         {
-          CString strAttrKey;
+          P2PString strAttrKey;
           strAttrKey += MSGPRINT_KEY_ATTR;
           strAttrKey += strKey;
           strKey = strAttrKey;
